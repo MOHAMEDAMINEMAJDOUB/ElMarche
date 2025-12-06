@@ -1,0 +1,63 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h3>Créer un compte</h3>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="submit()">
+            <div class="mb-3">
+              <label class="form-label">Nom</label>
+              <input type="text" class="form-control"
+                     [(ngModel)]="form.nom" name="nom"
+                     placeholder="Votre nom de famille" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Prénom</label>
+              <input type="text" class="form-control"
+                     [(ngModel)]="form.prenom" name="prenom"
+                     placeholder="Votre prénom" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control"
+                     [(ngModel)]="form.email" name="email"
+                     placeholder="votre@email.com" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Mot de passe</label>
+              <input type="password" class="form-control"
+                     [(ngModel)]="form.motDePasse" name="motDePasse"
+                     placeholder="Votre mot de passe" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Type de compte</label>
+              <select class="form-select" [(ngModel)]="form.role" name="role" required>
+                <option value="CLIENT">Client</option>
+                <option value="VENDOR">Vendeur</option>
+                <option value="DELIVERER">Livreur</option>
+              </select>
+            </div>
+
+            <div *ngIf="error" class="alert alert-danger">
+              {{ error }}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">
+              Créer mon compte
+            </button>
+          </form>
+
+          <div class="text-center">
+            <p>Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

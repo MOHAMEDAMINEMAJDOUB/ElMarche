@@ -1,0 +1,16 @@
+<div class="container mt-4">
+  <h3>Commandes reçues</h3>
+  <div *ngIf="orders.length === 0">Aucune commande</div>
+  <div *ngFor="let o of orders" class="card mb-2">
+    <div class="card-body">
+      <h5>Commande #{{ o.id }} - {{ o.status }}</h5>
+      <ul>
+        <li *ngFor="let it of o.items">Produit ID: {{ it.productId }} x {{ it.quantity }}</li>
+      </ul>
+      <div class="mt-2">
+        <button class="btn btn-success btn-sm me-1" (click)="validate(o, true)">Valider</button>
+        <button class="btn btn-danger btn-sm" (click)="validate(o, false)">Refuser</button>
+      </div>
+    </div>
+  </div>
+</div>

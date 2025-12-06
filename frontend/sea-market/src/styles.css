@@ -1,0 +1,149 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+/* Dark Mode Theme */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+.navbar {
+  background-color: #2d2d2d !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.navbar-light .navbar-brand,
+.navbar-light .nav-link {
+  color: #e0e0e0 !important;
+}
+
+.navbar-light .nav-link:hover {
+  color: #ffffff !important;
+}
+
+.navbar-light .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.navbar-light .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.dropdown-menu {
+  background-color: #2d2d2d;
+  border-color: #404040;
+}
+
+.dropdown-item {
+  color: #e0e0e0;
+}
+
+.dropdown-item:hover {
+  background-color: #404040;
+  color: #ffffff;
+}
+
+.container {
+  background: #242424;
+  border-radius: 8px;
+  padding: 2rem;
+  margin-top: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.card {
+  background-color: #2d2d2d;
+  border: 1px solid #404040;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  color: #e0e0e0;
+}
+
+.card-title,
+.card-text {
+  color: #e0e0e0;
+}
+
+.text-muted {
+  color: #b0b0b0 !important;
+}
+
+.alert-primary {
+  background-color: #1e3a5f;
+  border-color: #2d5a8f;
+  color: #a8c5e0;
+}
+
+.alert-danger {
+  background-color: #5f1e1e;
+  border-color: #8f2d2d;
+  color: #e0a8a8;
+}
+
+.alert-info {
+  background-color: #1e4d5f;
+  border-color: #2d6f8f;
+  color: #a8d5e0;
+}
+
+.btn-primary {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.btn-primary:hover {
+  background-color: #0b5ed7;
+  border-color: #0a58ca;
+}
+
+.btn-success {
+  background-color: #198754;
+  border-color: #198754;
+}
+
+.btn-success:hover {
+  background-color: #157347;
+  border-color: #146c43;
+}
+
+.btn-outline-danger {
+  color: #dc3545;
+  border-color: #dc3545;
+}
+
+.btn-outline-danger:hover {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+
+.badge {
+  color: #fff;
+}
+
+.loading-skeleton {
+  background: linear-gradient(90deg, #2d2d2d 25%, #404040 50%, #2d2d2d 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Logout button cursor */
+.nav-link[role="button"] {
+  cursor: pointer;
+}
+
+/* User profile display */
+.user-profile {
+  color: #e0e0e0;
+  font-weight: 500;
+}

@@ -1,0 +1,154 @@
+<div class="modal" [class.show]="isVisible" [style.display]="isVisible ? 'block' : 'none'">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-user-plus me-2"></i>
+          Informations de livraison
+        </h5>
+        <button type="button" class="btn-close" (click)="onCancelForm()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="alert alert-info mb-4">
+          <i class="fas fa-info-circle me-2"></i>
+          <strong>Commande sans compte</strong><br>
+          Veuillez remplir vos informations pour finaliser votre commande.
+          Ces données sont nécessaires pour la livraison et le suivi de votre commande.
+        </div>
+
+        <!-- Order summary -->
+        <div *ngIf="product" class="alert alert-light mb-4">
+          <h6><i class="fas fa-shopping-cart me-2"></i>Récapitulatif de votre commande</h6>
+          <div class="d-flex justify-content-between align-items-center">
+            <span>{{ product.espece?.designation || product.type }}</span>
+            <span class="fw-bold">{{ product.prix }} TND</span>
+          </div>
+        </div>
+
+        <div *ngIf="cartItems && cartItems.length > 0" class="alert alert-light mb-4">
+          <h6><i class="fas fa-shopping-cart me-2"></i>Récapitulatif du panier ({{ cartItems.length }} articles)</h6>
+          <div *ngFor="let item of cartItems" class="d-flex justify-content-between align-items-center mb-2">
+            <span>{{ item.product?.espece?.designation || item.product?.type }} (x{{ item.quantity }})</span>
+            <span class="fw-bold">{{ (item.product?.prix || 0) * item.quantity }} TND</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>Total:</strong>
+            <strong>{{ getTotalPrice() }} TND</strong>
+          </div>
+        </div>
+
+        <form [formGroup]="guestForm" (ngSubmit)="onSubmitForm()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="prenom" class="form-label">
+                Prénom <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="prenom"
+                formControlName="prenom"
+                [class.is-invalid]="hasError('prenom', 'required') || hasError('prenom', 'minlength')"
+                placeholder="Votre prénom">
+              <div class="invalid-feedback" *ngIf="hasError('prenom', 'required') || hasError('prenom', 'minlength')">
+                {{ getErrorMessage('prenom') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="nom" class="form-label">
+                Nom <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="nom"
+                formControlName="nom"
+                [class.is-invalid]="hasError('nom', 'required') || hasError('nom', 'minlength')"
+                placeholder="Votre nom">
+              <div class="invalid-feedback" *ngIf="hasError('nom', 'required') || hasError('nom', 'minlength')">
+                {{ getErrorMessage('nom') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="telephone" class="form-label">
+                Téléphone <span class="text-danger">*</span>
+              </label>
+              <input
+                type="tel"
+                class="form-control"
+                id="telephone"
+                formControlName="telephone"
+                [class.is-invalid]="hasError('telephone', 'required') || hasError('telephone', 'pattern')"
+                placeholder="Ex: 12345678">
+              <div class="invalid-feedback" *ngIf="hasError('telephone', 'required') || hasError('telephone', 'pattern')">
+                {{ getErrorMessage('telephone') }}
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="email" class="form-label">
+                Email (optionnel)
+              </label>
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                formControlName="email"
+                [class.is-invalid]="hasError('email', 'email')"
+                placeholder="votre.email@exemple.com">
+              <div class="invalid-feedback" *ngIf="hasError('email', 'email')">
+                {{ getErrorMessage('email') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="adresse" class="form-label">
+              Adresse de livraison <span class="text-danger">*</span>
+            </label>
+            <textarea
+              class="form-control"
+              id="adresse"
+              formControlName="adresse"
+              rows="3"
+              [class.is-invalid]="hasError('adresse', 'required') || hasError('adresse', 'minlength')"
+              placeholder="Votre adresse complète de livraison"></textarea>
+            <div class="invalid-feedback" *ngIf="hasError('adresse', 'required') || hasError('adresse', 'minlength')">
+              {{ getErrorMessage('adresse') }}
+            </div>
+          </div>
+
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <small>
+              En validant ce formulaire, vous confirmez que les informations fournies sont correctes
+              et que vous acceptez d'être contacté pour le suivi de votre commande.
+            </small>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onCancelForm()" [disabled]="isSubmitting">
+          <i class="fas fa-times me-2"></i>Annuler
+        </button>
+        <button type="button" class="btn btn-success" (click)="onSubmitForm()" [disabled]="!guestForm.valid || isSubmitting">
+          <div *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status">
+            <span class="visually-hidden">Traitement...</span>
+          </div>
+          <i class="fas fa-check me-2" *ngIf="!isSubmitting"></i>
+          {{ isSubmitting ? 'Traitement...' : 'Confirmer la commande' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal backdrop -->
+<div class="modal-backdrop fade" [class.show]="isVisible" *ngIf="isVisible"></div>

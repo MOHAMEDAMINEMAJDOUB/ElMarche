@@ -1,0 +1,201 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion des Espèces</h2>
+    <div class="btn-group">
+      <button class="btn btn-outline-secondary" (click)="loadEspeces()" title="Actualiser">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#especeModal" (click)="showAddForm()">
+        <i class="fas fa-plus"></i> Ajouter une espèce
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="success" class="alert alert-success alert-dismissible">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="success = ''"></button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Modal Form -->
+  <div class="modal fade" id="especeModal" tabindex="-1" aria-labelledby="especeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="especeModalLabel">
+            <i class="fas fa-fish"></i>
+            {{ editingEspece ? 'Modifier' : 'Ajouter' }} une espèce
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form (ngSubmit)="onSubmit()">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Désignation *</label>
+              <input type="text" class="form-control"
+                     [(ngModel)]="form.designation"
+                     name="designation"
+                     placeholder="Ex: Thon rouge, Saumon, etc."
+                     required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Famille</label>
+              <input type="text" class="form-control"
+                     [(ngModel)]="form.famille"
+                     name="famille"
+                     placeholder="Ex: Poissons, Crustacés, etc.">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Image de l'espèce *</label>
+              <div class="mb-2">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="imageType" id="imageUrl"
+                         [(ngModel)]="imageType" value="url">
+                  <label class="form-check-label" for="imageUrl">URL</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="imageType" id="imageFile"
+                         [(ngModel)]="imageType" value="file">
+                  <label class="form-check-label" for="imageFile">Upload fichier</label>
+                </div>
+              </div>
+
+              <!-- URL Input -->
+              <div *ngIf="imageType === 'url'">
+                <input type="url" class="form-control"
+                       [(ngModel)]="form.imageUrl"
+                       name="imageUrl"
+                       placeholder="https://exemple.com/image-espece.jpg"
+                       maxlength="900"
+                       [required]="imageType === 'url'">
+                <div class="form-text">Entrez l'URL de l'image représentant cette espèce (max 900 caractères)</div>
+              </div>
+
+              <!-- File Upload -->
+              <div *ngIf="imageType === 'file'">
+                <input type="file" class="form-control"
+                       (change)="onFileSelected($event)"
+                       accept="image/*"
+                       #fileInput>
+                <div class="form-text">Sélectionnez une image depuis votre appareil (JPG, PNG, GIF)</div>
+
+                <!-- Preview -->
+                <div *ngIf="imagePreview" class="mt-2">
+                  <img [src]="imagePreview" alt="Aperçu" class="img-thumbnail" style="max-width: 200px; max-height: 150px;">
+                  <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="clearFileSelection()">
+                    <i class="fas fa-trash"></i> Supprimer
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Unité par défaut</label>
+              <select class="form-select"
+                     [(ngModel)]="form.uniteDefaut"
+                     name="uniteDefaut">
+                <option value="">Sélectionnez une unité</option>
+                <option value="kg">Kilogramme (kg)</option>
+                <option value="g">Gramme (g)</option>
+                <option value="pièce">Pièce</option>
+                <option value="litre">Litre (L)</option>
+                <option value="ml">Millilitre (ml)</option>
+                <option value="boîte">Boîte</option>
+                <option value="sachet">Sachet</option>
+              </select>
+              <div class="form-text">Unité utilisée par défaut pour cette espèce dans les produits</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times"></i> Annuler
+            </button>
+            <button type="submit" class="btn btn-success">
+              <i class="fas fa-save"></i>
+              {{ editingEspece ? 'Mettre à jour' : 'Créer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Espèces List -->
+  <div class="card">
+    <div class="card-header">
+      <h5 class="mb-0">Liste des Espèces ({{ especes.length }})</h5>
+    </div>
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="text-muted mt-2">Chargement des espèces...</p>
+      </div>
+
+      <div *ngIf="!loading && especes.length === 0" class="text-center py-4">
+        <i class="fas fa-fish fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Aucune espèce trouvée. Commencez par en ajouter une !</p>
+      </div>
+
+      <div *ngIf="!loading && especes.length > 0" class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Désignation</th>
+              <th>Famille</th>
+              <th>Unité</th>
+              <th>Image</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let espece of especes">
+              <td>{{ espece.idEspece }}</td>
+              <td>
+                <strong>{{ espece.designation }}</strong>
+              </td>
+              <td>
+                <span class="badge bg-info" *ngIf="espece.famille">{{ espece.famille }}</span>
+                <span class="text-muted" *ngIf="!espece.famille">Non spécifiée</span>
+              </td>
+              <td>
+                <span class="badge bg-secondary" *ngIf="espece.uniteDefaut">{{ espece.uniteDefaut }}</span>
+                <span class="text-muted" *ngIf="!espece.uniteDefaut">Non spécifiée</span>
+              </td>
+              <td>
+                <div *ngIf="espece.imageUrl" class="d-flex align-items-center">
+                  <img [src]="espece.imageUrl" alt="{{ espece.designation }}"
+                       class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                  <small class="text-muted">{{ espece.imageUrl.length > 30 ? espece.imageUrl.substring(0, 30) + '...' : espece.imageUrl }}</small>
+                </div>
+                <span class="text-muted" *ngIf="!espece.imageUrl">Aucune image</span>
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary"
+                          data-bs-toggle="modal"
+                          data-bs-target="#especeModal"
+                          (click)="showEditForm(espece)"
+                          title="Modifier">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-outline-danger"
+                          (click)="deleteEspece(espece)"
+                          title="Supprimer">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

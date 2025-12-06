@@ -1,0 +1,313 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-boxes"></i> Gestion du Stock - Composants & Produits</h2>
+    <button class="btn btn-outline-secondary" (click)="loadComponents()" title="Actualiser">
+      <i class="fas fa-sync-alt"></i> Actualiser
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="success" class="alert alert-success alert-dismissible">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="clearMessages()"></button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="clearMessages()"></button>
+  </div>
+
+  <!-- Stock Overview Cards -->
+  <div class="row mb-4" *ngIf="!loading && components.length > 0">
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body text-center">
+          <h5>{{ getAvailableCount() }}</h5>
+          <p class="mb-0">Disponibles</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <h5>{{ getLowStockCount() }}</h5>
+          <p class="mb-0">Stock Faible</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning text-dark">
+        <div class="card-body text-center">
+          <h5>{{ getCriticalStockCount() }}</h5>
+          <p class="mb-0">Stock Critique</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-danger text-white">
+        <div class="card-body text-center">
+          <h5>{{ getOutOfStockCount() }}</h5>
+          <p class="mb-0">Rupture</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Management -->
+  <div class="card">
+    <div class="card-header">
+      <h5 class="mb-0">Gestion des Stocks ({{ components.length }} composants)</h5>
+    </div>
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="text-muted mt-2">Chargement des stocks...</p>
+      </div>
+
+      <div *ngIf="!loading && components.length === 0" class="text-center py-4">
+        <i class="fas fa-boxes fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Aucun composant trouvé. Les composants seront chargés depuis la base de données.</p>
+      </div>
+
+      <div *ngIf="!loading && components.length > 0" class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Unité</th>
+              <th class="text-center">Produit</th>
+              <th>Espèce</th>
+              <th class="text-center">Statut</th>
+              <th class="text-center">Quantité</th>
+              <th class="text-center">Actions Rapides</th>
+              <th class="text-center">Mise à jour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let component of components" [class]="'table-' + getStockStatus(component.qte || 0)">
+              <td>
+                <strong>{{ component.unite }}</strong>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-primary" *ngIf="component.produit?.type">{{ component.produit?.type }}</span>
+                <span class="text-muted" *ngIf="!component.produit?.type">Aucun produit</span>
+              </td>
+              <td>
+                <span *ngIf="component.espece?.designation">
+                  <span *ngIf="component.espece?.famille"> {{ component.espece?.famille }}</span>
+                </span>
+                <span class="text-muted" *ngIf="!component.espece?.designation">Aucune espèce</span>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-{{ getStockStatus(component.qte || 0) }}">
+                  {{ getStockLabel(component.qte || 0) }}
+                </span>
+              </td>
+              <td class="text-center">
+                <h5 class="mb-0">{{ component.qte || 0 }}</h5>
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-danger"
+                          (click)="updateStock(component, -1)"
+                          [disabled]="!component.qte || component.qte <= 0"
+                          title="Diminuer de 1">
+                    <i class="fas fa-minus"></i>
+                  </button>
+                  <button class="btn btn-outline-success"
+                          (click)="updateStock(component, 1)"
+                          title="Augmenter de 1">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                  <button class="btn btn-outline-warning"
+                          (click)="updateStock(component, 5)"
+                          title="Ajouter 5">
+                    +5
+                  </button>
+                  <button class="btn btn-outline-info"
+                          (click)="updateStock(component, 10)"
+                          title="Ajouter 10">
+                    +10
+                  </button>
+                </div>
+              </td>
+              <td class="text-center">
+                <div class="input-group input-group-sm" style="max-width: 120px; margin: 0 auto;">
+                  <input type="number"
+                         class="form-control"
+                         [value]="component.qte || 0"
+                         #quantityInput
+                         min="0"
+                         (keyup.enter)="updateStockManual(component, +quantityInput.value)">
+                  <button class="btn btn-primary"
+                          (click)="updateStockManual(component, +quantityInput.value)"
+                          title="Mettre à jour">
+                    <i class="fas fa-check"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Management Section -->
+  <div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0"><i class="fas fa-shopping-basket"></i> Gestion des Produits par Catégorie</h5>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#produitModal" (click)="showAddProduitForm()">
+        <i class="fas fa-plus"></i> Ajouter un Produit
+      </button>
+    </div>
+    <div class="card-body">
+      <!-- Category Filter -->
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="selectedCategory" (change)="filterProduitsByCategory()">
+            <option value="">Toutes les catégories</option>
+            <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+          </select>
+        </div>
+        <div class="col-md-8 text-end">
+          <button class="btn btn-outline-secondary btn-sm" (click)="loadProduits()" title="Actualiser les produits">
+            <i class="fas fa-sync-alt"></i> Actualiser
+          </button>
+        </div>
+      </div>
+
+      <!-- Products Loading -->
+      <div *ngIf="produitsLoading" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement des produits...</span>
+        </div>
+      </div>
+
+      <!-- Products Table -->
+      <div *ngIf="!produitsLoading && filteredProduits.length > 0" class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>Produit</th>
+              <th>Prix</th>
+              <th>Date Production</th>
+              <th>État</th>
+              <th>Agent Vendeur</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let produit of filteredProduits">
+              <td>
+                <span class="badge bg-primary">{{ produit.type }}</span>
+              </td>
+              <td>{{ produit.prix | currency:'TND':'symbol':'1.2-2' }}</td>
+              <td>{{ produit.dateProduction | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="badge" [class]="getProduitEtatClass(produit.etat || '')">{{ produit.etat || 'Non spécifié' }}</span>
+              </td>
+              <td>
+                <span *ngIf="produit.agentVendeur">{{ produit.agentVendeur.prenom }} {{ produit.agentVendeur.nom }}</span>
+                <span class="text-muted" *ngIf="!produit.agentVendeur">Aucun agent</span>
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary"
+                          data-bs-toggle="modal"
+                          data-bs-target="#produitModal"
+                          (click)="showEditProduitForm(produit)"
+                          title="Modifier">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-outline-danger"
+                          (click)="deleteProduit(produit)"
+                          title="Supprimer">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="!produitsLoading && filteredProduits.length === 0" class="text-center py-4">
+        <i class="fas fa-shopping-basket fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Aucun produit trouvé pour cette catégorie.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal fade" id="produitModal" tabindex="-1" aria-labelledby="produitModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="produitModalLabel">
+            <i class="fas fa-shopping-basket"></i>
+            {{ editingProduit ? 'Modifier' : 'Ajouter' }} un Produit
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form (ngSubmit)="onProduitSubmit()">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Produit *</label>
+              <select class="form-select" [(ngModel)]="produitForm.type" name="type" required>
+                <option value="">Sélectionner une espèce</option>
+                <option *ngFor="let espece of especies" [value]="espece.designation">{{ espece.designation }}</option>
+              </select>
+              <div class="form-text">Choisissez l'espèce qui correspond à votre produit.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Prix *</label>
+              <input type="number" class="form-control"
+                     [(ngModel)]="produitForm.prix"
+                     name="prix"
+                     step="0.01"
+                     min="0"
+                     placeholder="0.00"
+                     required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Unité de mesure *</label>
+              <select class="form-select" [(ngModel)]="produitForm.unite" name="unite" required>
+                <option value="">Sélectionner une unité</option>
+                <option value="kg">Kilogramme (kg)</option>
+                <option value="pièce">Pièce</option>
+              </select>
+              <div class="form-text">Cette unité sera utilisée pour la gestion du stock dans les composants.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Date de Production</label>
+              <input type="date" class="form-control"
+                     [(ngModel)]="produitForm.dateProduction"
+                     name="dateProduction">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">État</label>
+              <select class="form-select" [(ngModel)]="produitForm.etat" name="etat">
+                <option value="">Sélectionner un état</option>
+                <option value="frais">Frais</option>
+                <option value="congelé">Congelé</option>
+                <option value="conserve">Conserve</option>
+                <option value="séché">Séché</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times"></i> Annuler
+            </button>
+            <button type="submit" class="btn btn-success">
+              <i class="fas fa-save"></i>
+              {{ editingProduit ? 'Mettre à jour' : 'Créer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+<div class="container mt-4">
+  <h3>Gestion des produits</h3>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>{{ editing ? 'Modifier le produit' : 'Ajouter un produit' }}</h5>
+      <form (ngSubmit)="submit()">
+        <div class="mb-3"><label class="form-label">Nom</label><input class="form-control" [(ngModel)]="form.name" name="name" required /></div>
+        <div class="mb-3"><label class="form-label">Description</label><input class="form-control" [(ngModel)]="form.description" name="description" /></div>
+        <div class="mb-3"><label class="form-label">Prix</label><input type="number" class="form-control" [(ngModel)]="form.price" name="price" required /></div>
+        <button class="btn btn-primary" type="submit">{{ editing ? 'Enregistrer' : 'Ajouter' }}</button>
+        <button *ngIf="editing" class="btn btn-secondary ms-2" type="button" (click)="cancel()">Annuler</button>
+      </form>
+    </div>
+  </div>
+
+  <div *ngFor="let p of products" class="card mb-2">
+    <div class="card-body d-flex justify-content-between">
+      <div>
+        <h5>{{ p.name }}</h5>
+        <div>{{ p.description }}</div>
+        <div><strong>{{ p.price | currency:'EUR' }}</strong></div>
+      </div>
+      <div>
+        <button class="btn btn-sm btn-outline-primary me-1" (click)="edit(p)">Modifier</button>
+        <button class="btn btn-sm btn-outline-danger" (click)="delete(p)">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>

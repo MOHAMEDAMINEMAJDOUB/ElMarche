@@ -1,0 +1,12 @@
+<div class="container mt-4">
+  <h3>Mes commandes</h3>
+  <div *ngIf="orders.length === 0">Aucune commande</div>
+  <div *ngFor="let o of orders" class="card mb-2">
+    <div class="card-body">
+      <h5>Commande #{{ o.id }} - {{ o.status }}</h5>
+      <ul>
+        <li *ngFor="let it of o.items">Produit ID: {{ it.productId }} x {{ it.quantity }}</li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,140 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-shopping-bag"></i> Mes Commandes</h2>
+    <button class="btn btn-outline-primary" (click)="refreshOrders()">
+      <i class="fas fa-sync-alt"></i> Actualiser
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="alert alert-primary">
+    <i class="fas fa-spinner fa-spin"></i> Chargement des commandes...
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle"></i> {{ error }}
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && orders.length === 0" class="text-center py-5">
+    <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">Aucune commande</h4>
+    <p class="text-muted mb-4">Vous n'avez pas encore passé de commande</p>
+    <button class="btn btn-primary" routerLink="/">
+      <i class="fas fa-fish"></i> Découvrir nos produits
+    </button>
+  </div>
+
+  <!-- Orders List -->
+  <div *ngIf="!loading && !error && orders.length > 0">
+    <div class="alert alert-info mb-4">
+      <i class="fas fa-info-circle"></i>
+      <strong>{{ orders.length }} commande(s)</strong> trouvée(s)
+    </div>
+
+    <div *ngFor="let order of orders" class="card mb-3 shadow-sm">
+      <div class="card-header">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <h5 class="mb-0">
+              <i class="fas fa-receipt"></i> Commande #{{ order.numCmd }}
+            </h5>
+            <small class="text-muted">
+              <i class="fas fa-calendar"></i> {{ order.dateCmd | date:'dd/MM/yyyy HH:mm' }}
+            </small>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <span class="badge" [ngClass]="{
+              'bg-warning': order.etat === 'EN_ATTENTE',
+              'bg-success': order.etat === 'CONFIRMEE',
+              'bg-info': order.etat === 'EN_LIVRAISON',
+              'bg-primary': order.etat === 'LIVREE',
+              'bg-danger': order.etat === 'ANNULEE'
+            }">
+              {{ getStatusLabel(order.etat) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Order Details -->
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <p class="mb-1">
+              <strong><i class="fas fa-map-marker-alt"></i> Livraison:</strong><br>
+              <span class="text-muted">{{ order.lieuLivraison || 'Non spécifié' }}</span>
+            </p>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1">
+              <strong><i class="fas fa-box"></i> Emballage:</strong><br>
+              <span class="text-muted">{{ order.typeEmballage || 'Standard' }}</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div *ngIf="order.lignesCommande && order.lignesCommande.length > 0">
+          <h6 class="border-bottom pb-2 mb-3">
+            <i class="fas fa-list"></i> Articles ({{ order.lignesCommande.length }})
+          </h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Produit</th>
+                  <th>Quantité</th>
+                  <th>Prix unitaire</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ligne of order.lignesCommande">
+                  <td>
+                    <strong>{{ ligne.produit?.type || 'Produit #' + ligne.numPd }}</strong>
+                    <br>
+                    <small class="text-muted" *ngIf="ligne.produit?.espece">
+                      {{ ligne.produit.espece.designation }}
+                    </small>
+                  </td>
+                  <td>{{ ligne.qte }}</td>
+                  <td>{{ ligne.prixUnitaire || ligne.produit?.prix || 0 }} TND</td>
+                  <td><strong>{{ (ligne.prixUnitaire || ligne.produit?.prix || 0) * ligne.qte }} TND</strong></td>
+                </tr>
+              </tbody>
+              <tfoot class="table-light">
+                <tr>
+                  <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                  <td><strong>{{ calculateOrderTotal(order) }} TND</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div *ngIf="order.notes" class="alert alert-secondary mt-3">
+          <strong><i class="fas fa-sticky-note"></i> Notes:</strong> {{ order.notes }}
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-3 d-flex gap-2">
+          <button *ngIf="order.etat === 'EN_ATTENTE'" class="btn btn-success btn-sm" (click)="confirmOrder(order)">
+            <i class="fas fa-check"></i> Confirmer la commande
+          </button>
+
+          <button *ngIf="order.etat === 'EN_ATTENTE' || order.etat === 'CONFIRMEE'" class="btn btn-danger btn-sm"
+            (click)="cancelOrder(order)">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+
+          <button class="btn btn-outline-primary btn-sm" (click)="viewOrderDetails(order)">
+            <i class="fas fa-eye"></i> Détails
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

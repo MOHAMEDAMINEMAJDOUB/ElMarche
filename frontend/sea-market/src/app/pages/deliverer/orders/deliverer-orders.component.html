@@ -1,0 +1,106 @@
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card bg-warning text-dark">
+        <div class="card-body text-center py-4">
+          <i class="fas fa-truck fa-3x mb-3"></i>
+          <h2 class="mb-0">Commandes prêtes pour livraison</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && orders.length === 0" class="alert alert-info">
+    <i class="fas fa-info-circle me-2"></i>
+    Aucune commande prête pour livraison actuellement
+  </div>
+
+  <!-- Orders Count & Refresh -->
+  <div *ngIf="orders.length > 0" class="mb-3 d-flex justify-content-between align-items-center">
+    <strong>{{ orders.length }}</strong> commande(s) prête(s) pour livraison
+    <button class="btn btn-outline-primary btn-sm" (click)="loadReadyOrders()">
+      <i class="fas fa-sync-alt"></i> Actualiser
+    </button>
+  </div>
+
+  <!-- Orders List -->
+  <div *ngFor="let o of orders" class="card mb-3 shadow-sm">
+    <div class="card-header bg-light">
+      <div class="row align-items-center">
+        <div class="col">
+          <h5 class="mb-0">
+            <i class="fas fa-box me-2"></i>
+            Commande #{{ o.numCmd }}
+          </h5>
+        </div>
+        <div class="col-auto">
+          <span class="badge bg-warning text-dark">{{ o.etatCmd }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <h6><i class="fas fa-user me-2"></i>Informations client:</h6>
+          <div *ngIf="o.client">
+            <strong>{{ o.client.prenom }} {{ o.client.nom }}</strong><br>
+            <small class="text-muted">{{ o.client.email }}</small><br>
+            <small class="text-muted">{{ o.client.telephone }}</small>
+          </div>
+          <div *ngIf="!o.client" class="text-muted">
+            Commande invité (détails dans adresse livraison)
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6><i class="fas fa-map-marker-alt me-2"></i>Livraison:</h6>
+          <p class="mb-1"><strong>{{ o.lieuLivraison }}</strong></p>
+          <small class="text-muted">Type: {{ o.typeEmballage }}</small><br>
+          <small class="text-muted">Commandé le: {{ o.dateCmd | date:'dd/MM/yyyy HH:mm' }}</small>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <h6><i class="fas fa-user-tie me-2"></i>Vendeur:</h6>
+          <div *ngIf="o.agentVendeur">
+            {{ o.agentVendeur.prenom }} {{ o.agentVendeur.nom }}
+          </div>
+          <div *ngIf="!o.agentVendeur" class="text-muted">
+            Non assigné
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6><i class="fas fa-calendar me-2"></i>Livraison prévue:</h6>
+          <div *ngIf="o.dateLivraisonPrevue">
+            {{ o.dateLivraisonPrevue | date:'dd/MM/yyyy HH:mm' }}
+          </div>
+          <div *ngIf="!o.dateLivraisonPrevue" class="text-muted">
+            À définir
+          </div>
+        </div>
+      </div>
+
+      <hr>
+      <div class="d-flex gap-2">
+        <!-- Prendre en charge / Annuler button -->
+        <button class="btn" [ngClass]="isAssignedToMe(o) ? 'btn-warning' : 'btn-primary'"
+          (click)="isAssignedToMe(o) ? unassignFromMe(o) : assignToMe(o)"
+          [disabled]="o.livreur != null && !isAssignedToMe(o)"
+          [title]="o.livreur && !isAssignedToMe(o) ? 'Commande déjà prise en charge par ' + o.livreur.prenom + ' ' + o.livreur.nom : ''">
+          <i class="fas" [ngClass]="isAssignedToMe(o) ? 'fa-times' : 'fa-hand-paper'" class="me-2"></i>
+          <span *ngIf="!o.livreur">Prendre en charge</span>
+          <span *ngIf="isAssignedToMe(o)">Annuler la prise en charge</span>
+          <span *ngIf="o.livreur && !isAssignedToMe(o)">Déjà prise en charge</span>
+        </button>
+
+        <!-- Marquer comme livrée button - only visible for the assigned deliverer -->
+        <button *ngIf="isAssignedToMe(o)" class="btn btn-success" (click)="markDelivered(o)">
+          <i class="fas fa-check-circle me-2"></i>Marquer comme livrée
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

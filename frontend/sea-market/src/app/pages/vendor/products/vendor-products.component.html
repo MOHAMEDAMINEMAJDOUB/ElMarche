@@ -1,0 +1,214 @@
+<div class="container mt-4">
+  <h3>Gestion des produits</h3>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>{{ editing ? 'Modifier le produit' : 'Ajouter un produit' }}</h5>
+      <form (ngSubmit)="submit()">
+
+        <!-- Type de produit -->
+        <div class="mb-3">
+          <label class="form-label">Type de produit</label>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" [(ngModel)]="form.type" name="type" id="simple" value="simple" (change)="onProductTypeChange()">
+            <label class="form-check-label" for="simple">
+              Produit simple
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" [(ngModel)]="form.type" name="type" id="pack" value="pack" (change)="onProductTypeChange()">
+            <label class="form-check-label" for="pack">
+              Pack multi-espèces
+            </label>
+          </div>
+        </div>
+
+        <!-- Nom du produit -->
+        <div class="mb-3">
+          <label class="form-label">{{ form.type === 'pack' ? 'Nom du pack' : 'Nom du produit' }}</label>
+          <input class="form-control" [(ngModel)]="form.name" name="name" required />
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" [(ngModel)]="form.description" name="description" rows="3"></textarea>
+        </div>
+
+        <!-- Prix -->
+        <div class="mb-3">
+          <label class="form-label">Prix (TND)</label>
+          <input type="number" step="0.01" class="form-control" [(ngModel)]="form.price" name="price" required />
+        </div>
+
+        <!-- Stock -->
+        <div class="mb-3">
+          <label class="form-label">Quantité en stock</label>
+          <input type="number" min="0" class="form-control" [(ngModel)]="form.stockQuantity" name="stockQuantity" required />
+        </div>
+
+        <!-- Composition du pack -->
+        <div *ngIf="form.type === 'pack'" class="mb-3">
+          <label class="form-label">Composition du pack <span class="text-danger">*</span></label>
+          <div class="alert alert-info">
+            <small><i class="fas fa-info-circle"></i> Sélectionnez les espèces et définissez la quantité de chacune dans votre pack.</small>
+          </div>
+
+          <!-- Liste des espèces disponibles à ajouter -->
+          <div class="mb-3">
+            <h6>Ajouter des espèces au pack:</h6>
+            <div class="row">
+              <div *ngFor="let espece of especies" class="col-md-6 col-lg-4 mb-2">
+                <div class="card" [class.border-success]="isEspeceInPack(espece)" style="cursor: pointer;" (click)="addEspeceToPack(espece)">
+                  <div class="card-body p-2">
+                    <div class="d-flex align-items-center">
+                      <div class="flex-grow-1">
+                        <strong>{{ espece.designation }}</strong><br>
+                        <small class="text-muted">{{ espece.famille }}</small><br>
+                        <small class="badge bg-secondary">{{ espece.uniteDefaut || 'pièce' }}</small>
+                      </div>
+                      <div *ngIf="!isEspeceInPack(espece)" class="text-primary">
+                        <i class="fas fa-plus-circle"></i>
+                      </div>
+                      <div *ngIf="isEspeceInPack(espece)" class="text-success">
+                        <i class="fas fa-check-circle"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Liste des espèces dans le pack avec quantités -->
+          <div *ngIf="form.packComponents.length > 0" class="mb-3">
+            <h6>Composition du pack ({{ form.packComponents.length }} espèce(s)):</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Espèce</th>
+                    <th>Famille</th>
+                    <th>Quantité</th>
+                    <th>Unité</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let component of form.packComponents">
+                    <td><strong>{{ component.espece.designation }}</strong></td>
+                    <td><small class="text-muted">{{ component.espece.famille }}</small></td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control form-control-sm"
+                        style="width: 80px;"
+                        min="1"
+                        [value]="component.quantity"
+                        (input)="updateQuantity(component.espece, +$any($event.target).value)"
+                      >
+                    </td>
+                    <td><span class="badge bg-info">{{ component.espece.uniteDefaut || 'pièce' }}</span></td>
+                    <td>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        (click)="removeEspeceFromPack(component.espece)"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Résumé -->
+          <div *ngIf="form.packComponents.length > 0" class="alert alert-success">
+            <strong>Résumé du pack:</strong>
+            <ul class="mb-0 mt-2">
+              <li *ngFor="let component of form.packComponents">
+                {{ component.quantity }} {{ component.espece.uniteDefaut || 'pièce' }}{{ component.quantity > 1 ? 's' : '' }} de {{ component.espece.designation }}
+              </li>
+            </ul>
+          </div>
+
+          <div *ngIf="form.packComponents.length === 0" class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Veuillez ajouter au moins 1 espèce à votre pack
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" type="submit" [disabled]="form.type === 'pack' && form.packComponents.length === 0">
+            {{ editing ? 'Enregistrer' : (form.type === 'pack' ? 'Créer le pack' : 'Ajouter le produit') }}
+          </button>
+          <button *ngIf="editing" class="btn btn-secondary" type="button" (click)="cancel()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <div *ngFor="let p of products" class="card mb-2">
+    <div class="card-body d-flex justify-content-between align-items-start">
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center mb-2">
+          <h5 class="mb-0 me-2">{{ p.type || p.name }}</h5>
+          <span *ngIf="p.isPack" class="badge bg-info">
+            <i class="fas fa-box"></i> Pack
+          </span>
+          <span *ngIf="!p.isPack" class="badge bg-secondary">
+            <i class="fas fa-fish"></i> Produit simple
+          </span>
+        </div>
+
+        <div *ngIf="p.description" class="text-muted mb-2">{{ p.description }}</div>
+
+        <div class="row">
+          <div class="col-auto">
+            <strong>{{ p.prix | currency:'TND':'symbol':'1.2-2' }}</strong>
+          </div>
+          <div class="col-auto" *ngIf="p.stockQuantity !== undefined">
+            <span class="badge" [class]="p.stockQuantity > 0 ? 'bg-success' : 'bg-danger'">
+              Stock: {{ p.stockQuantity }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Affichage des espèces pour les packs -->
+        <div *ngIf="p.isPack && p.especies && p.especies.length > 0" class="mt-2">
+          <small class="text-muted">Espèces dans ce pack:</small>
+          <div class="d-flex flex-wrap gap-1 mt-1">
+            <span *ngFor="let espece of p.especies" class="badge bg-light text-dark border">
+              {{ espece.especeNom }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ms-3">
+        <button class="btn btn-sm btn-outline-primary me-1" (click)="edit(p)">
+          <i class="fas fa-edit"></i> Modifier
+        </button>
+        <button class="btn btn-sm btn-outline-danger" (click)="delete(p)">
+          <i class="fas fa-trash"></i> Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && products.length === 0" class="text-center py-4">
+    <div class="text-muted">
+      <i class="fas fa-box-open fa-3x mb-3"></i>
+      <p>Aucun produit pour le moment</p>
+      <p>Créez votre premier produit en utilisant le formulaire ci-dessus</p>
+    </div>
+  </div>
+</div>

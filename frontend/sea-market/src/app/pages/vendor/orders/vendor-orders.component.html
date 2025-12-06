@@ -1,0 +1,46 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Commandes en attente de confirmation</h3>
+    <button class="btn btn-outline-primary" (click)="loadPendingOrders()">
+      <i class="fas fa-sync-alt"></i> Actualiser
+    </button>
+  </div>
+
+  <div *ngIf="!loading && orders.length === 0" class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Aucune commande en attente
+  </div>
+
+  <div *ngIf="orders.length > 0" class="mb-3">
+    <strong>{{ orders.length }}</strong> commande(s) en attente de votre validation
+  </div>
+
+  <div *ngFor="let o of orders" class="card mb-2">
+    <div class="card-body">
+      <h5>Commande #{{ o.numCmd }} - {{ o.etatCmd }}</h5>
+      <div class="mb-2">
+        <strong>Client:</strong>
+        <span *ngIf="o.client?.nom && o.client?.prenom">
+          {{ o.client.nom }} {{ o.client.prenom }}
+          <span *ngIf="o.client?.email" class="text-muted">({{ o.client.email }})</span>
+        </span>
+        <span *ngIf="!o.client?.nom || !o.client?.prenom" class="badge bg-warning text-dark">
+          Mode invité
+        </span>
+        <br>
+        <strong>Date:</strong> {{ o.dateCmd | date:'dd/MM/yyyy HH:mm' }}<br>
+        <strong>Lieu de livraison:</strong> {{ o.lieuLivraison }}<br>
+        <strong>Type d'emballage:</strong> {{ o.typeEmballage }}
+      </div>
+      <!-- Note: Line items will be shown when cart functionality is fully implemented -->
+      <div class="text-muted">Détails des articles à afficher</div>
+      <div class="mt-2">
+        <button class="btn btn-success btn-sm me-2" (click)="validate(o, true)">
+          <i class="fas fa-check"></i> Confirmer la commande
+        </button>
+        <button class="btn btn-outline-danger btn-sm" (click)="validate(o, false)">
+          <i class="fas fa-times"></i> Refuser
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

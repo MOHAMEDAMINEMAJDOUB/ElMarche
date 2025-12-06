@@ -1,0 +1,178 @@
+<div class="container mt-4">
+  <!-- User Status for Cart -->
+  <div class="alert alert-light border mb-4" *ngIf="cartItems.length > 0">
+    <div class="d-flex justify-content-between align-items-center">
+      <div *ngIf="isLoggedIn(); else guestCartStatus">
+        <i class="fas fa-user-check text-success me-2"></i>
+        <strong>{{ getUserName() }}</strong>
+        <span class="badge bg-success ms-2">Connecté</span>
+      </div>
+      <ng-template #guestCartStatus>
+        <div>
+          <i class="fas fa-user-slash text-warning me-2"></i>
+          <strong>Mode invité</strong>
+          <span class="badge bg-warning text-dark ms-2">Formulaire requis</span>
+          <small class="text-muted ms-2">Vos informations seront demandées lors de la commande</small>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-shopping-cart"></i> Mon Panier</h2>
+    <button class="btn btn-outline-primary" (click)="continueShopping()">
+      <i class="fas fa-arrow-left"></i> Continuer vos achats
+    </button>
+  </div>
+
+  <!-- Empty Cart Message -->
+  <div *ngIf="cartItems.length === 0" class="text-center py-5">
+    <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+    <h4 class="text-muted">Votre panier est vide</h4>
+    <p class="text-muted mb-4">Découvrez nos délicieux produits de la mer frais</p>
+    <button class="btn btn-primary" (click)="continueShopping()">
+      <i class="fas fa-fish"></i> Voir nos produits
+    </button>
+  </div>
+
+  <!-- Cart Items -->
+  <div *ngIf="cartItems.length > 0">
+    <div class="row">
+      <!-- Cart Items List -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Produits ({{ cartItems.length }})</h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Produit</th>
+                    <th>Prix unitaire</th>
+                    <th>Quantité</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of cartItems">
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <img *ngIf="item.product.imageUrl"
+                             [src]="item.product.imageUrl"
+                             [alt]="item.product.type"
+                             class="img-thumbnail me-3"
+                             style="width: 60px; height: 60px; object-fit: cover;">
+                        <div *ngIf="!item.product.imageUrl"
+                             class="bg-light d-flex align-items-center justify-content-center me-3"
+                             style="width: 60px; height: 60px;">
+                          <i class="fas fa-fish text-muted"></i>
+                        </div>
+                        <div>
+                          <h6 class="mb-1">{{ item.product.type || 'Produit de mer' }}</h6>
+                          <small class="text-muted" *ngIf="item.product.espece?.famille">
+                            {{ item.product.espece?.famille }}
+                          </small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <strong>{{ item.product.prix || 25 }} TND</strong>
+                    </td>
+                    <td>
+                      <div class="input-group" style="width: 120px;">
+                        <button class="btn btn-outline-secondary btn-sm"
+                                (click)="updateQuantity(item, item.quantity - 1)">
+                          <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number"
+                               class="form-control form-control-sm text-center"
+                               [(ngModel)]="item.quantity"
+                               (change)="updateQuantity(item, item.quantity)"
+                               min="1">
+                        <button class="btn btn-outline-secondary btn-sm"
+                                (click)="updateQuantity(item, item.quantity + 1)">
+                          <i class="fas fa-plus"></i>
+                        </button>
+                      </div>
+                    </td>
+                    <td>
+                      <strong>{{ (item.product.prix || 25) * item.quantity }} TND</strong>
+                    </td>
+                    <td>
+                      <button class="btn btn-outline-danger btn-sm"
+                              (click)="removeItem(item)"
+                              title="Supprimer du panier">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Résumé de la commande</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span>Sous-total:</span>
+              <span>{{ total }} TND</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Livraison:</span>
+              <span>5 TND</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between mb-3">
+              <strong>Total:</strong>
+              <strong>{{ total + 5 }} TND</strong>
+            </div>
+
+            <button class="btn btn-success w-100 mb-2"
+                    (click)="checkout()"
+                    [disabled]="cartItems.length === 0">
+              <i class="fas fa-credit-card"></i> Finaliser la commande panier
+            </button>
+
+            <button class="btn btn-outline-danger w-100"
+                    (click)="clearCart()"
+                    [disabled]="cartItems.length === 0">
+              <i class="fas fa-trash"></i> Vider le panier
+            </button>
+          </div>
+        </div>
+
+        <!-- Delivery Info -->
+        <div class="card mt-3">
+          <div class="card-body">
+            <h6 class="card-title">
+              <i class="fas fa-truck"></i> Informations de livraison
+            </h6>
+            <small class="text-muted">
+              • Livraison gratuite à partir de 50 TND<br>
+              • Délai de livraison: 2-4 heures<br>
+              • Produits frais garantis
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Guest Order Form Modal for Cart Checkout -->
+<app-guest-order-form
+  [isVisible]="showGuestForm"
+  [cartItems]="cartItems"
+  (onSubmit)="onGuestFormSubmit($event)"
+  (onCancel)="onGuestFormCancel()">
+</app-guest-order-form>

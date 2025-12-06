@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Commande API</title>
+    <script>
+        // Test simple creation
+        async function testSimpleCommande() {
+            try {
+                console.log('Testing simple commande creation...');
+                const response = await fetch('http://localhost:8080/api/commandes/test-create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        clientId: 1
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Simple commande created:', result);
+                    document.getElementById('result1').innerHTML = 'SUCCESS: ' + JSON.stringify(result, null, 2);
+                } else {
+                    const error = await response.text();
+                    console.log('❌ Error creating simple commande:', error);
+                    document.getElementById('result1').innerHTML = 'ERROR: ' + error;
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                document.getElementById('result1').innerHTML = 'NETWORK ERROR: ' + error.message;
+            }
+        }
+
+        // Test cart commande creation
+        async function testCartCommande() {
+            try {
+                console.log('Testing cart commande creation...');
+                const response = await fetch('http://localhost:8080/api/commandes/from-cart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        clientId: 1,
+                        vendeurId: 2,
+                        lieuLivraison: "123 Rue Test",
+                        typeEmballage: "Standard",
+                        cartItems: [
+                            {
+                                produitId: 1,
+                                quantite: 2,
+                                prix: 15.50
+                            }
+                        ]
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Cart commande created:', result);
+                    document.getElementById('result2').innerHTML = 'SUCCESS: ' + JSON.stringify(result, null, 2);
+                } else {
+                    const error = await response.text();
+                    console.log('❌ Error creating cart commande:', error);
+                    document.getElementById('result2').innerHTML = 'ERROR: ' + error;
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                document.getElementById('result2').innerHTML = 'NETWORK ERROR: ' + error.message;
+            }
+        }
+
+        // Get all commandes
+        async function getAllCommandes() {
+            try {
+                console.log('Getting all commandes...');
+                const response = await fetch('http://localhost:8080/api/commandes');
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ All commandes:', result);
+                    document.getElementById('result3').innerHTML = 'SUCCESS: Found ' + result.length + ' commandes<br>' + JSON.stringify(result, null, 2);
+                } else {
+                    const error = await response.text();
+                    console.log('❌ Error getting commandes:', error);
+                    document.getElementById('result3').innerHTML = 'ERROR: ' + error;
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                document.getElementById('result3').innerHTML = 'NETWORK ERROR: ' + error.message;
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1>Test Commande API</h1>
+    
+    <button onclick="testSimpleCommande()">Test Simple Commande</button>
+    <pre id="result1">Click button to test...</pre>
+    <hr>
+    
+    <button onclick="testCartCommande()">Test Cart Commande</button>
+    <pre id="result2">Click button to test...</pre>
+    <hr>
+    
+    <button onclick="getAllCommandes()">Get All Commandes</button>
+    <pre id="result3">Click button to test...</pre>
+</body>
+</html>

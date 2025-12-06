@@ -1,0 +1,12 @@
+{
+  "clientId": 2,
+  "cartItems": [
+    {
+      "produitId": 24,
+      "quantite": 2,
+      "prix": 2.50
+    }
+  ],
+  "lieuLivraison": "Test Location",
+  "typeEmballage": "Standard"
+}
